@@ -385,6 +385,7 @@ html.site-ready .page {
 
 .heading {
   font-size: 18px;
+  font-weight: normal;
 }
 
 a:hover:not(.mail) {
@@ -424,10 +425,27 @@ a,
   background: var(--divider);
 }
 
-.work {
+.work,
+.contributions {
   display: grid;
   grid-template-columns: 1fr;
   gap: 1.35rem;
+}
+
+.contributions {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--divider);
+}
+
+.contribution-list {
+  display: grid;
+  gap: 0.25rem;
+  padding-inline-start: 1.2rem;
+}
+
+.contribution-list li::marker {
+  color: var(--text-muted);
 }
 
 .work-heading {
@@ -515,7 +533,8 @@ html.reveal-enabled .work-reveal-item.is-revealed {
     height: clamp(320px, 50vh, 560px);
   }
 
-  .work {
+  .work,
+  .contributions {
     grid-template-columns: 1fr 1fr;
     column-gap: 3rem;
   }
