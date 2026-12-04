@@ -3,228 +3,135 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <style>
-      html,
-      body {
-        background: #000;
-      }
-
-      html.site-loading body {
-        visibility: hidden;
-      }
-    </style>
-    <script>
-      document.documentElement.classList.add("site-loading");
-      document.addEventListener("DOMContentLoaded", () => {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            document.documentElement.classList.remove("site-loading");
-            document.documentElement.classList.add("site-ready");
-          });
-        });
-      }, { once: true });
-    </script>
     <title>owenferg.com</title>
     <meta
       name="description"
       content="The portfolio of web cartographer, developer, and designer Owen Ferguson."
     />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Antic+Slab&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/fontawesome.min.css"
-      integrity="sha512-v8QQ0YQ3H4K6Ic3PJkym91KoeNT5S3PnDKvqnwqFD1oiqIl653crGZplPdU5KKtHjO0QKcQ2aUlQZYjHczkmGw=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/solid.min.css"
-      integrity="sha512-DzC7h7+bDlpXPDQsX/0fShhf1dLxXlHuhPBkBo/5wJWRoTU6YL7moeiNoej6q3wh5ti78C57Tu1JwTNlcgHSjg=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
-    />
+    <link rel="preload" href="/fonts/tinos.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/dejavu-sans-mono.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
-    <div class="page">
-      <section class="map-frame" aria-labelledby="map-title">
-        <div
-          id="map-stage"
-          class="map-stage"
-          data-map-layout="personal"
-        ></div>
-
-        <a
-          class="mapbox-logo"
-          href="https://www.mapbox.com/"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Mapbox"
-        >
-          <svg viewBox="0 0 23 23" aria-hidden="true">
-            <path d="M11.5 2.25a9.25 9.25 0 1 1 0 18.5 9.25 9.25 0 0 1 0-18.5Zm.86 3.58a4.4 4.4 0 0 0-3.13 1.28c-3.06 3.07-2.28 8.54-2.23 8.87 0 0 5.72.95 8.89-2.21a4.4 4.4 0 0 0 1.28-3.13 4.8 4.8 0 0 0-4.81-4.81Zm.14 1.87.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2Z" />
-          </svg>
-          <span>mapbox</span>
-        </a>
-
-        <p id="map-description" class="visually-hidden">
-          Use the previous and next buttons to explore United States maps.
-        </p>
-
-        <div class="map-meta" data-map-meta>
-          <ol id="map-legend" class="map-legend" aria-label="Map legend">
-            <li class="map-legend-step">
-              <span class="map-legend-swatch" data-legend-swatch="0"></span>
-              <span class="map-legend-label" data-legend-label="0"></span>
-            </li>
-            <li class="map-legend-step">
-              <span class="map-legend-swatch" data-legend-swatch="1"></span>
-              <span class="map-legend-label" data-legend-label="1"></span>
-            </li>
-            <li class="map-legend-step">
-              <span class="map-legend-swatch" data-legend-swatch="2"></span>
-              <span class="map-legend-label" data-legend-label="2"></span>
-            </li>
-            <li class="map-legend-step">
-              <span class="map-legend-swatch" data-legend-swatch="3"></span>
-              <span class="map-legend-label" data-legend-label="3"></span>
-            </li>
-            <li class="map-legend-step">
-              <span class="map-legend-swatch" data-legend-swatch="4"></span>
-              <span class="map-legend-label" data-legend-label="4"></span>
-            </li>
-            <li class="map-legend-step">
-              <span class="map-legend-swatch" data-legend-swatch="5"></span>
-              <span class="map-legend-label" data-legend-label="5"></span>
-            </li>
-          </ol>
-          <p class="map-source-line" data-map-source-line>
-            source:
-            <a id="map-source" href="https://www.census.gov/data.html" target="_blank" rel="noopener noreferrer">U.S. Census Bureau</a><span data-map-source-secondary hidden>
-              and
-              <a id="map-source-secondary" href="https://musicbrainz.org/" target="_blank" rel="noopener noreferrer">MusicBrainz</a></span>
-          </p>
-        </div>
-
-        <nav class="map-picker" aria-label="Choose a map">
-          <button id="map-previous" class="map-picker-button" type="button" aria-label="Previous map">
-            <span aria-hidden="true">&lt;</span>
-          </button>
-          <p id="map-title" class="map-picker-title" aria-live="polite">owenferg.com</p>
-          <button id="map-next" class="map-picker-button" type="button" aria-label="Next map">
-            <span aria-hidden="true">&gt;</span>
-          </button>
-        </nav>
-      </section>
-
-      <div class="identity">
-        <p class="heading">Owen Ferguson</p>
-        <p>web cartographer, developer, and designer</p>
-        <p>work with me: <a class="mail" href="mailto:owen@owenferg.com">owen@owenferg.com</a></p>
+    <svg class="filters" aria-hidden="true" focusable="false">
+      <!-- Snaps text to a fine pixel grid (one CSS pixel per block) with hard edges, without thickening it. -->
+      <filter id="pixelate" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feFlood x="0" y="0" width="0.5" height="0.5" flood-color="#fff" />
+        <feComposite width="1" height="1" />
+        <feTile result="grid" />
+        <feComposite in="SourceGraphic" in2="grid" operator="in" result="dots" />
+        <feOffset in="dots" dx="0.5" result="dots-x" />
+        <feMerge result="row"><feMergeNode in="dots" /><feMergeNode in="dots-x" /></feMerge>
+        <feOffset in="row" dy="0.5" result="row-y" />
+        <feMerge><feMergeNode in="row" /><feMergeNode in="row-y" /></feMerge>
+        <feComponentTransfer><feFuncA type="discrete" tableValues="0 0 1 1" /></feComponentTransfer>
+      </filter>
+      <!-- The same grid for the header, which is drawn at 70% scale, so its blocks come out the same size. -->
+      <filter id="pixelate-header" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feFlood x="0" y="0" width="0.7143" height="0.7143" flood-color="#fff" />
+        <feComposite width="1.4286" height="1.4286" />
+        <feTile result="grid" />
+        <feComposite in="SourceGraphic" in2="grid" operator="in" result="dots" />
+        <feOffset in="dots" dx="0.7143" result="dots-x" />
+        <feMerge result="row"><feMergeNode in="dots" /><feMergeNode in="dots-x" /></feMerge>
+        <feOffset in="row" dy="0.7143" result="row-y" />
+        <feMerge><feMergeNode in="row" /><feMergeNode in="row-y" /></feMerge>
+        <feComponentTransfer><feFuncA type="discrete" tableValues="0 0 1 1" /></feComponentTransfer>
+      </filter>
+    </svg>
+    <main class="stage">
+      <div class="layers" aria-hidden="true">
+        <img class="layer" src="/mockup/background.webp" alt="" />
+        <img class="layer layer-hard-light" src="/mockup/hard-light.webp" alt="" />
+        <img class="layer layer-difference" src="/mockup/difference.webp" alt="" />
       </div>
 
-      <a class="scroll-cue" href="#work">
-        <span>view my projects</span>
-      </a>
+      <header class="header">
+      <h1 class="line name" style="--x:81;--y:75;--f:162;--b:134.46;--ff:160;--fb:132.8"><span class="g" style="--w:152;--tx:-7.1;--ty:-12.68;--sx:1.3014;--sy:1.0025;--ftx:-8.18;--fty:-10.36;--fsx:1.3419;--fsy:1.0006">o</span><span class="g" style="--w:209;--tx:-1.33;--ty:-12.68;--sx:1.293;--sy:1.0044;--ftx:-0.2;--fty:-10.36;--fsx:1.2905;--fsy:1">w</span><span class="g" style="--w:139;--tx:-7.85;--ty:-12.68;--sx:1.305;--sy:1.0015;--ftx:-8.44;--fty:-10.36;--fsx:1.3509;--fsy:1.0006">e</span><span class="g" style="--w:268;--tx:-1.22;--ty:-13.46;--sx:1.2856;--sy:0.9921;--ftx:-5.07;--fty:-11.8;--fsx:1.3801;--fsy:0.9816">n </span><span class="g" style="--w:123;--tx:-7.99;--ty:-13.46;--sx:1.2782;--sy:0.9882;--ftx:-8.35;--fty:-11.8;--fsx:1.6956;--fsy:0.9853">f</span><span class="g" style="--w:138;--tx:-7.75;--ty:-12.68;--sx:1.2887;--sy:1.0015;--ftx:-8.34;--fty:-10.36;--fsx:1.334;--fsy:1.0006">e</span><span class="g" style="--w:126;--tx:-1.33;--ty:-13.46;--sx:1.2976;--sy:0.9921;--ftx:-4.61;--fty:-11.8;--fsx:1.4382;--fsy:0.9816">r</span><span class="g" style="--w:151;--tx:-6.26;--ty:-13.25;--sx:1.297;--sy:0.9949;--ftx:-9.32;--fty:-9.07;--fsx:1.3556;--fsy:0.9345">g</span><span class="g" style="--w:167;--tx:-0.2;--ty:-12.68;--sx:1.2903;--sy:1.0044;--ftx:-2.92;--fty:-10.36;--fsx:1.3838;--fsy:1">u</span><span class="g" style="--w:130;--tx:-10.24;--ty:-12.68;--sx:1.2945;--sy:1.0025;--ftx:-8.41;--fty:-10.36;--fsx:1.282;--fsy:1.0006">s</span><span class="g" style="--w:152;--tx:-7.1;--ty:-12.68;--sx:1.3014;--sy:1.0025;--ftx:-8.18;--fty:-10.36;--fsx:1.3419;--fsy:1.0006">o</span><span class="g" style="--w:103;--tx:-1.23;--ty:-13.46;--sx:1.2982;--sy:0.9921;--ftx:-5.12;--fty:-11.8;--fsx:1.3937;--fsy:0.9816">n</span></h1>
+      <p class="line tagline" style="--x:91;--y:236;--f:73;--b:61.32"><span class="g" style="--w:39;--tx:0;--ty:3.68;--sx:0.8191;--sy:1.002">w</span><span class="g" style="--w:38;--tx:-3.73;--ty:3.64;--sx:0.851;--sy:1.002">e</span><span class="g" style="--w:73;--tx:-5.67;--ty:3.66;--sx:0.8242;--sy:0.9912">b </span><span class="g" style="--w:34;--tx:-5.63;--ty:3.64;--sx:0.8099;--sy:1.002">c</span><span class="g" style="--w:43;--tx:-4.02;--ty:3.64;--sx:0.8483;--sy:1.002">a</span><span class="g" style="--w:30;--tx:-10.96;--ty:3.68;--sx:0.8491;--sy:1.0028">r</span><span class="g" style="--w:36;--tx:-3.78;--ty:3.68;--sx:0.8096;--sy:0.995">t</span><span class="g" style="--w:36;--tx:-4;--ty:3.64;--sx:0.8191;--sy:1.002">o</span><span class="g" style="--w:43;--tx:-3.61;--ty:3.15;--sx:0.8242;--sy:0.99">g</span><span class="g" style="--w:30;--tx:-10.96;--ty:3.68;--sx:0.8491;--sy:1.0028">r</span><span class="g" style="--w:38;--tx:-3.88;--ty:3.64;--sx:0.818;--sy:1.002">a</span><span class="g" style="--w:36;--tx:-5.59;--ty:3.51;--sx:0.8251;--sy:0.9988">p</span><span class="g" style="--w:34;--tx:-5.7;--ty:3.68;--sx:0.8194;--sy:0.9917">h</span><span class="g" style="--w:72;--tx:-2.97;--ty:3.52;--sx:0.8023;--sy:0.9981">y </span><span class="g" style="--w:37;--tx:-3.03;--ty:3.91;--sx:0.8327;--sy:1.0002">/</span><span class="g" style="--w:72;--tx:-2.92;--ty:3.91;--sx:0.804;--sy:1.0002">/ </span><span class="g" style="--w:39;--tx:-3.05;--ty:3.65;--sx:0.84;--sy:0.9961">G</span><span class="g" style="--w:34;--tx:-6.06;--ty:3.68;--sx:0.846;--sy:0.9959">I</span><span class="g" style="--w:72;--tx:-4.2;--ty:3.65;--sx:0.8484;--sy:0.9961">S </span><span class="g" style="--w:37;--tx:-2.92;--ty:3.91;--sx:0.804;--sy:1.0002">/</span><span class="g" style="--w:72;--tx:-2.92;--ty:3.91;--sx:0.804;--sy:1.0002">/ </span><span class="g" style="--w:36;--tx:-3.61;--ty:3.66;--sx:0.8242;--sy:0.9912">d</span><span class="g" style="--w:39;--tx:-3.73;--ty:3.64;--sx:0.851;--sy:1.002">e</span><span class="g" style="--w:37;--tx:-6.26;--ty:3.64;--sx:0.8241;--sy:1.002">s</span><span class="g" style="--w:33;--tx:-5.45;--ty:3.68;--sx:0.8594;--sy:0.9917">i</span><span class="g" style="--w:38;--tx:-3.61;--ty:3.15;--sx:0.8242;--sy:0.99">g</span><span class="g" style="--w:26;--tx:-5.92;--ty:3.68;--sx:0.8521;--sy:1.0028">n</span></p>
+      <p class="line contact" style="--x:95;--y:337;--f:76;--b:63.08;--ff:74;--fb:61.42"><span class="g" style="--w:41;--tx:-3.17;--ty:-1.09;--sx:1.2217;--sy:0.9713;--ftx:-3.55;--fty:0.87;--fsx:1.2613;--fsy:0.9834">c</span><span class="g" style="--w:43;--tx:-3.04;--ty:-1.09;--sx:1.1889;--sy:0.9713;--ftx:-3.5;--fty:0.87;--fsx:1.2435;--fsy:0.9834">o</span><span class="g" style="--w:46;--tx:-0.54;--ty:-0.08;--sx:1.209;--sy:1.0002;--ftx:-2.24;--fty:1.58;--fsx:1.3165;--fsy:1.0038">n</span><span class="g" style="--w:28;--tx:-0.91;--ty:-0.63;--sx:1.2204;--sy:0.9843;--ftx:-0.93;--fty:0.81;--fsx:1.2884;--fsy:1.0617">t</span><span class="g" style="--w:40;--tx:-3.33;--ty:-0.77;--sx:1.2308;--sy:0.9804;--ftx:-3.38;--fty:0.87;--fsx:1.3;--fsy:0.9874">a</span><span class="g" style="--w:39;--tx:-3.17;--ty:-1.09;--sx:1.2217;--sy:0.9713;--ftx:-3.55;--fty:0.87;--fsx:1.2613;--fsy:0.9834">c</span><span class="g" style="--w:96;--tx:-0.91;--ty:-0.64;--sx:1.2204;--sy:1.0062;--ftx:-0.93;--fty:0.8;--fsx:1.2884;--fsy:1.0853">t </span><a class="email" href="mailto:owen@owenferg.com"><span class="g" style="--w:43;--tx:-3.12;--ty:-1.09;--sx:1.2193;--sy:0.9713;--ftx:-3.59;--fty:0.87;--fsx:1.2754;--fsy:0.9834">o</span><span class="g" style="--w:70;--tx:-0.58;--ty:-1.12;--sx:1.2105;--sy:0.9991;--ftx:-0.09;--fty:0.85;--fsx:1.2254;--fsy:1.009">w</span><span class="g" style="--w:38;--tx:-3.43;--ty:-1.09;--sx:1.217;--sy:0.9703;--ftx:-3.69;--fty:0.87;--fsx:1.2779;--fsy:0.9834">e</span><span class="g" style="--w:49;--tx:-0.54;--ty:-0.08;--sx:1.209;--sy:1.0002;--ftx:-2.24;--fty:1.58;--fsx:1.3165;--fsy:1.0038">n</span><span class="g" style="--w:83;--tx:-4.35;--ty:-0.44;--sx:1.2087;--sy:0.9975;--ftx:-5.09;--fty:2.27;--fsx:1.2934;--fsy:1.0893">@</span><span class="g" style="--w:44;--tx:-3.12;--ty:-1.09;--sx:1.2193;--sy:0.9713;--ftx:-3.59;--fty:0.87;--fsx:1.2754;--fsy:0.9834">o</span><span class="g" style="--w:69;--tx:-0.58;--ty:-1.12;--sx:1.2105;--sy:0.9991;--ftx:-0.09;--fty:0.85;--fsx:1.2254;--fsy:1.009">w</span><span class="g" style="--w:38;--tx:-3.33;--ty:-1.09;--sx:1.1822;--sy:0.9703;--ftx:-3.59;--fty:0.87;--fsx:1.2414;--fsy:0.9834">e</span><span class="g" style="--w:49;--tx:-0.54;--ty:-0.08;--sx:1.209;--sy:1.0002;--ftx:-2.24;--fty:1.58;--fsx:1.3165;--fsy:1.0038">n</span><span class="g" style="--w:68;--tx:-3.53;--ty:-1.1;--sx:1.2047;--sy:0.9863;--ftx:-2.81;--fty:0.85;--fsx:1.2347;--fsy:1.0033">fe</span><span class="g" style="--w:31;--tx:-0.57;--ty:-0.08;--sx:1.1854;--sy:1.0002;--ftx:-1.97;--fty:1.58;--fsx:1.3327;--fsy:1.0038">r</span><span class="g" style="--w:49;--tx:-2.7;--ty:-0.36;--sx:1.1931;--sy:0.9923;--ftx:-4.02;--fty:2.48;--fsx:1.265;--fsy:0.9454">g</span><span class="g" style="--w:20;--tx:-7.18;--ty:-1.09;--sx:1.3352;--sy:0.9711;--ftx:-6.14;--fty:0.62;--fsx:1.258;--fsy:0.9149">.</span><span class="g" style="--w:40;--tx:-3.17;--ty:-0.12;--sx:1.2217;--sy:0.9991;--ftx:-3.55;--fty:1.85;--fsx:1.2613;--fsy:1.0115">c</span><span class="g" style="--w:44;--tx:-3.12;--ty:-0.12;--sx:1.2193;--sy:0.9991;--ftx:-3.59;--fty:1.85;--fsx:1.2754;--fsy:1.0115">o</span><span class="g" style="--w:70;--tx:-0.76;--ty:-0.08;--sx:1.2038;--sy:1.0002;--ftx:-1.98;--fty:1.58;--fsx:1.2762;--fsy:1.0038">m</span></a></p>
+      </header>
 
-      <section id="work" class="work">
-        <p class="heading work-heading">my selected work</p>
-
-        <div class="project">
-          <a class="heading project-name" href="https://www.cms.int/gium" target="_blank" rel="noopener noreferrer">CMS Global Initiative of Ungulate Migration (GIUM)</a>
-          <p>designed desktop &amp; mobile ui/ux for GIUM, an always-updating interactive map and data source for various animal herd and species migrations across the globe</p>
-          <a class="read-more" href="https://cartogis.org/docs/map_competition/CaGIS_Map_Design_Competition_Results_2025.pdf" target="_blank" rel="noopener noreferrer">best in show CaGIS 2025 map design competition</a>
-        </div>
-
-        <div class="project">
-          <a class="heading project-name" href="https://apps.usgs.gov/western-migrations/" target="_blank" rel="noopener noreferrer">USGS Western Migrations</a>
-          <p>designed desktop &amp; mobile ui/ux for western migrations, an interactive map and data source with over 182 herd migrations in the western united states</p>
-          <a class="read-more" href="https://cas.uoregon.edu/news/following-herd-infographics-lab-works-track-wildlife-migration" target="_blank" rel="noopener noreferrer">read about my contributions</a>
-        </div>
-
-        <div class="project">
-          <a class="heading project-name" href="https://cami.cms.int/atlas-central-asian-mammals-initiative" target="_blank" rel="noopener noreferrer">CMS Central Asian Mammals and Linear Infrastructure (CAMI) Atlas</a>
-          <p>designed desktop ui/ux for CAMI, an interactive atlas and data source for 10 species in central asia</p>
-        </div>
-
-        <div class="project">
-          <a class="heading project-name" href="https://infographicsuo.github.io/OWDCIC-coverage/" target="_blank" rel="noopener noreferrer">OWDCIC Camera Coverage Map</a>
-          <p>leading development of OHAZ's wildfire camera coverage map and viewshed analysis tool in the PNW. developed a pipeline to generate viewshed analysis of the cameras to identify risk areas that lack camera coverage, later generalized into a cross-platform GUI tool for bulk viewshed analysis with GDAL</p>
-          <a class="read-more" href="https://ohaz.uoregon.edu/" target="_blank" rel="noopener noreferrer">learn more about OHAZ</a>
-          <a class="read-more" href="https://github.com/owenferg/bulk-viewshed-analysis" target="_blank" rel="noopener noreferrer">view bulk-viewshed-analysis</a>
-        </div>
-
-        <div class="project">
-          <a class="heading project-name" href="https://infographicsuo.github.io/mesoamerican-languages/" target="_blank" rel="noopener noreferrer">Mesoamerican Languages</a>
-          <p>developed a map of mesoamerican language sites and language family regions for Invisible No More, a project dedicated to celebrating the languages and cultures of communities in diaspora in Oregon</p>
-          <a class="read-more" href="https://invisiblenomore.uoregon.edu/interpreters/" target="_blank" rel="noopener noreferrer">view the map in context</a>
-        </div>
-
-        <div class="project">
-          <a class="heading project-name" href="https://github.com/owenferg/arrowhead-tools" target="_blank" rel="noopener noreferrer">arrowhead-tools</a>
-          <p>created an ArcGIS Pro python toolbox script to automate and streamline the process of updating and adding map layers to GIUM, generalized to be used in other GIS projects</p>
-        </div>
-
-        <div class="project">
-          <a class="heading project-name" href="https://catcafes.owenferg.com" target="_blank" rel="noopener noreferrer">cat cafe map</a>
-          <p>a simple web map to find cat cafes in the united states &amp; canada, a healing experience with feline friends</p>
-        </div>
-
-        <div class="project">
-          <a class="heading project-name" href="https://discoverwiki.app/" target="_blank" rel="noopener noreferrer">discoverWiki</a>
-          <p>a mobile game for exploring the world, one wikipedia article at a time</p>
-        </div>
-
-        <div class="project">
-          <a class="heading project-name" href="https://mancala.owenferg.com" target="_blank" rel="noopener noreferrer">ultimate mancala</a>
-          <p>mancala for 2-10 players on a triangle board, playable online with a party code</p>
-        </div>
-      </section>
-
-      <footer class="social-links" aria-label="Links">
-        <a
-          class="social-link"
-          href="https://github.com/owenferg"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="GitHub"
-        >
+      <nav class="contact-links" aria-label="Contact">
+        <a class="contact-link" href="https://github.com/owenferg" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.4-4-1.4-.6-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.5 5.7 18.5 6 18.5 6c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v2.6c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z" />
           </svg>
         </a>
-        <a
-          class="social-link"
-          href="https://www.linkedin.com/in/owen-ferguson5/"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="LinkedIn"
-        >
+        <a class="contact-link" href="https://www.linkedin.com/in/owen-ferguson5/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M20.4 20.5h-3.5v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9v5.7H9.4V9h3.4v1.6c.5-.9 1.6-1.9 3.4-1.9 3.6 0 4.3 2.4 4.3 5.5v6.3ZM5.3 7.4a2.1 2.1 0 1 1 0-4.1 2.1 2.1 0 0 1 0 4.1Zm1.8 13.1H3.6V9h3.5v11.5ZM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6c0 .9.8 1.7 1.8 1.7h20.4c1 0 1.8-.8 1.8-1.7V1.7C24 .8 23.2 0 22.2 0Z" />
           </svg>
         </a>
-        <a
-          class="resume-link"
-          href="/resume/owen-ferguson-resume.pdf"
-          download="owen-ferguson-resume.pdf"
-        >
-          resume <i class="fa-solid fa-download" aria-hidden="true"></i>
-        </a>
-      </footer>
-    </div>
+      </nav>
 
-    <div id="map-tooltip" class="county-hover" role="tooltip" hidden>
-      <span class="county-hover-name"></span>
-      <span class="county-hover-value"></span>
-      <span class="county-hover-artists"></span>
-    </div>
+      <nav class="cards" aria-label="Projects">
+        <a class="card" href="https://www.cms.int/gium" target="_blank" rel="noopener noreferrer">
+          <video class="clip" src="/projects/gium.mp4" poster="/projects/gium.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
+          <span class="card-text">
+            <span class="card-name">CMS Global Initiative on Ungulate Migration (GIUM)</span>
+            <span class="card-desc">An always-updating interactive map and data source for animal herd and species migrations across the globe</span>
+          </span>
+        </a>
+        <a class="card" href="https://apps.usgs.gov/western-migrations/" target="_blank" rel="noopener noreferrer">
+          <video class="clip" src="/projects/usgs.mp4" poster="/projects/usgs.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
+          <span class="card-text">
+            <span class="card-name">USGS Western Migrations</span>
+            <span class="card-desc">An interactive map and data source with over 182 herd migrations in the western United States</span>
+          </span>
+        </a>
+        <a class="card" href="https://cami.cms.int/atlas-central-asian-mammals-initiative" target="_blank" rel="noopener noreferrer">
+          <video class="clip" src="/projects/cami.mp4" poster="/projects/cami.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
+          <span class="card-text">
+            <span class="card-name">CMS Central Asian Mammals and Linear Infrastructure (CAMI) Atlas</span>
+            <span class="card-desc">An interactive atlas and data source for 10 species in Central Asia</span>
+          </span>
+        </a>
+        <a class="card" href="https://infographicsuo.github.io/OWDCIC-coverage/" target="_blank" rel="noopener noreferrer">
+          <video class="clip" src="/projects/owdcic.mp4" poster="/projects/owdcic.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
+          <span class="card-text">
+            <span class="card-name">OWDCIC camera coverage map</span>
+            <span class="card-desc">OHAZ's wildfire camera coverage map for Oregon and Washington, with viewshed analysis of every camera to find risk areas that lack coverage</span>
+          </span>
+        </a>
+        <a class="card" href="https://infographicsuo.github.io/mesoamerican-languages/" target="_blank" rel="noopener noreferrer">
+          <video class="clip" src="/projects/mesoamerican-languages.mp4" poster="/projects/mesoamerican-languages.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
+          <span class="card-text">
+            <span class="card-name">Mesoamerican languages</span>
+            <span class="card-desc">A map for Invisible No More that helps identify which Mesoamerican Indigenous language someone speaks from their community of origin, and find interpreters for it in Oregon</span>
+          </span>
+        </a>
+        <a class="card" href="https://catcafes.owenferg.com" target="_blank" rel="noopener noreferrer">
+          <video class="clip" src="/projects/cat-cafes.mp4" poster="/projects/cat-cafes.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
+          <span class="card-text">
+            <span class="card-name">Cat cafe map</span>
+            <span class="card-desc">A simple web map to find cat cafes in the United States &amp; Canada, a healing experience with feline friends</span>
+          </span>
+        </a>
+        <a class="card" href="https://discoverwiki.app/" target="_blank" rel="noopener noreferrer">
+          <img src="/projects/discoverwiki.webp" alt="" />
+          <span class="card-text">
+            <span class="card-name">discoverWiki</span>
+            <span class="card-desc">A mobile game for exploring the world, one Wikipedia article at a time</span>
+          </span>
+        </a>
+        <a class="card" href="https://mancala.owenferg.com" target="_blank" rel="noopener noreferrer">
+          <img class="contain" src="/projects/ultimate-mancala.webp" alt="" />
+          <span class="card-text">
+            <span class="card-name">Ultimate mancala</span>
+            <span class="card-desc">Mancala for 2–10 players on a triangle board, playable online with a party code</span>
+          </span>
+        </a>
+        <a class="card" href="https://rave.owenferg.com" target="_blank" rel="noopener noreferrer">
+          <video class="clip" src="/projects/rave-ml-map.mp4" poster="/projects/rave-ml-map.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
+          <span class="card-text">
+            <span class="card-name">rave-ml-map</span>
+            <span class="card-desc">A story-map matched to a Spotify playlist of songs about locations. Enter your Last.fm username to sync it with what you're listening to in real time</span>
+          </span>
+        </a>
+      </nav>
+
+      <img class="layer layer-overlay" src="/mockup/overlay.webp" alt="" aria-hidden="true" />
+    </main>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

@@ -1,553 +1,601 @@
+/* The mockup's serif is Times New Roman. It can't be self-hosted, so use the visitor's copy
+   and fall back to Tinos (with its own fitted glyph values) when it's missing. */
+@font-face {
+  font-family: "Mockup Serif";
+  src: local("Times New Roman"), local("TimesNewRomanPSMT");
+}
+
+@font-face {
+  font-family: "Tinos";
+  src: url("/fonts/tinos.woff2") format("woff2");
+  font-display: block;
+}
+
+@font-face {
+  font-family: "DejaVu Sans Mono";
+  src: url("/fonts/dejavu-sans-mono.woff2") format("woff2");
+  font-display: block;
+}
+
+/* The page is laid out in the mockup's pixels (3024 x 1964); one --u is one mockup pixel. */
+:root {
+  --u: calc(100vw / 3024);
+  --card-gap: calc(16 * var(--u));
+  --header-scale: 0.7;
+  --cards-top: calc((75 + 341 * var(--header-scale) + 36) * var(--u));
+  --cards-margin: calc(94 * var(--u));
+  --cards-bottom: calc(28 * var(--u));
+  --vh: 100vh;
+  /* Card grid: columns x rows, and the narrowest and widest a card may be (width / height),
+     so cards keep a TV-like shape on screens much taller or wider than the mockup. */
+  --cols: 3;
+  --rows: 3;
+  --card-ratio-min: 1.6;
+  --card-ratio-max: 2.3;
+}
+
+@supports (height: 100dvh) {
+  :root {
+    --vh: 100dvh;
+  }
+}
+
+/* Portrait screens (phones, tablets held upright): a larger header and two cards per row. */
+@media (orientation: portrait) {
+  :root {
+    --u: calc(100vw / 1900);
+    --cols: 2;
+    --rows: 5;
+    --card-ratio-min: 1.33;
+  }
+
+  /* The odd card out sits centred on the last row. */
+  .card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: var(--card-w);
+  }
+}
+
 *,
 *::before,
 *::after {
   box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-:root {
-  color-scheme: dark;
-  --page-bg: #000;
-  --text-primary: #f4eceb;
-  --text-muted: #9a8886;
-  --accent: #e4a09a;
-  --divider: #2a2a2a;
-  --map-line: #f4eceb;
-  --tooltip-bg: #000;
-  --tooltip-border: #f4eceb;
-  --focus-ring: #f4eceb;
-  --map-fade-duration: 150ms;
-}
-
-:root[data-map-theme="growth"] {
-  --text-primary: #f1e9ff;
-  --text-muted: #a99abe;
-  --accent: #f4d35e;
-  --divider: #30283a;
-  --map-line: #e9dcff;
-  --tooltip-border: #f4d35e;
-  --focus-ring: #f4d35e;
-}
-
-:root[data-map-theme="music"] {
-  --text-primary: #fff0fb;
-  --text-muted: #b69aac;
-  --accent: #f1a2dd;
-  --divider: #39283a;
-  --map-line: #ffe1f6;
-  --tooltip-border: #f1a2dd;
-  --focus-ring: #f1a2dd;
-}
-
-:root[data-map-theme="income"] {
-  --text-primary: #fff0e6;
-  --text-muted: #b69a92;
-  --accent: #f2b84b;
-  --divider: #3c2928;
-  --map-line: #ffe5da;
-  --tooltip-border: #f2b84b;
-  --focus-ring: #f2b84b;
 }
 
 html,
 body {
-  background: var(--page-bg);
-  color: var(--text-primary);
-  font-family: "Antic Slab", serif;
-  font-size: 15px;
-  line-height: 1.45;
-}
-
-body,
-.map-picker-title,
-.map-legend-label,
-.map-source-line,
-.county-hover,
-.identity p:not(.heading),
-.project p {
-  transition-duration: 300ms;
-  transition-property: color, border-color, background-color;
-  transition-timing-function: ease;
-}
-
-.page {
-  max-width: 64rem;
-  margin-inline: auto;
-  padding: 16px 24px 48px;
-}
-
-html.site-loading body {
-  visibility: hidden;
-}
-
-html.site-ready .page {
-  animation: site-enter 180ms ease-out;
-}
-
-@keyframes site-enter {
-  from {
-    opacity: 0;
-    transform: translateY(7px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.map-frame {
-  position: relative;
-  width: 100%;
-}
-
-#map-stage {
-  position: relative;
-  isolation: isolate;
-  width: 100%;
-  height: clamp(220px, 42vh, 380px);
+  margin: 0;
+  height: 100%;
   overflow: hidden;
-  background: var(--page-bg);
+  background: #000;
+  color: #fff;
 }
 
-#map-stage svg {
-  display: block;
+.stage {
+  position: relative;
+  width: 100vw;
+  height: var(--vh);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.layers {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  opacity: 1;
-  transition: opacity var(--map-fade-duration) ease;
+  object-fit: cover;
+  user-select: none;
 }
 
-.map-frame.is-switching #map-stage svg,
-.map-frame.is-switching .map-meta,
-.map-frame.is-switching .map-picker-title {
-  opacity: 0;
+.layer-hard-light {
+  mix-blend-mode: hard-light;
+  opacity: 0.18;
 }
 
-#map-stage .county-map__county,
-#map-stage .county-map__state {
-  outline: none;
-  stroke: var(--map-line);
-  stroke-opacity: 0.14;
-  transition: fill 300ms ease, stroke 300ms ease;
-  vector-effect: non-scaling-stroke;
-}
-
-.map-frame.is-switching .county-map__county,
-.map-frame.is-switching .county-map__state {
-  transition: none;
-}
-
-#map-stage .county-map__county:focus-visible,
-#map-stage .county-map__state:focus-visible {
-  stroke: var(--focus-ring);
-  stroke-opacity: 1;
-  stroke-width: 2px;
-}
-
-#map-stage [data-region="alaska"],
-#map-stage [data-region="hawaii"] {
-  opacity: 0;
+/* The grain sits above the background and text; the cards stack above it. */
+.layer-overlay {
+  z-index: 1;
+  mix-blend-mode: overlay;
+  opacity: 0.75;
+  /* Grayscale keeps the texture's colour cast off the screenshots; contrast brings out the grain. */
+  filter: grayscale(1) contrast(3);
   pointer-events: none;
-  transition: opacity 300ms ease;
 }
 
-#map-stage[data-map-layout="statistics"] [data-region="alaska"],
-#map-stage[data-map-layout="statistics"] [data-region="hawaii"] {
-  opacity: 1;
+.layer-difference {
+  mix-blend-mode: difference;
+  opacity: 0.14;
+}
+
+/* The text keeps the mockup's letterforms, shrunk from its top-left corner. */
+.header {
+  position: absolute;
+  inset: 0;
+  transform-origin: calc(81 * var(--u)) calc(75 * var(--u));
+  transform: scale(var(--header-scale));
+  pointer-events: none;
+}
+
+.header .line {
   pointer-events: auto;
 }
 
-.map-picker {
-  display: grid;
-  grid-template-columns: 2.75rem minmax(0, 17rem) 2.75rem;
-  justify-content: center;
-  align-items: center;
-  gap: 0.25rem;
-  min-height: 2.75rem;
-  margin-top: 0.45rem;
-}
-
-.map-picker-title {
-  overflow: hidden;
-  color: var(--text-primary);
-  font-size: 14px;
-  opacity: 1;
-  text-align: center;
-  text-overflow: ellipsis;
-  transition: opacity var(--map-fade-duration) ease, color 300ms ease;
-  white-space: nowrap;
-}
-
-.map-picker-button {
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--text-primary);
-  font: inherit;
-  font-size: 20px;
-  line-height: 1;
-  cursor: pointer;
-  appearance: none;
-}
-
-.map-picker-button:hover {
-  color: var(--accent);
-}
-
-.map-picker-button:focus-visible {
-  outline: 1px solid var(--focus-ring);
-  outline-offset: -5px;
-}
-
-.map-picker-button:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.map-meta {
-  width: min(100%, 27rem);
-  margin: 0.4rem auto 0;
-  opacity: 1;
-  text-align: center;
-  transition: opacity var(--map-fade-duration) ease;
-}
-
-.map-legend {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  list-style: none;
-}
-
-.map-legend[data-legend-count="6"] {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-}
-
-.map-legend--personal-hidden {
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.map-legend[data-legend-count="2"] {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.map-legend-step {
-  min-width: 0;
-}
-
-.map-legend-step[hidden] {
-  display: none;
-}
-
-.map-legend-swatch {
-  display: block;
-  height: 0.35rem;
-  background: var(--divider);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--map-line) 16%, transparent);
-}
-
-.map-legend-label {
-  display: block;
-  margin-top: 0.25rem;
-  overflow: hidden;
-  color: var(--text-muted);
-  font-size: 10px;
-  line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.map-source-line {
-  margin-top: 0.35rem;
-  color: var(--text-muted);
-  font-size: 11px;
-}
-
-.map-source-line.is-placeholder {
-  visibility: hidden;
-}
-
-#map-source,
-#map-source-secondary {
-  color: inherit;
-  text-underline-offset: 0.15em;
-}
-
-.mapbox-logo {
+/* Each glyph is stretched and nudged to match the mockup's letterforms. */
+.line {
   position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  margin: 0;
+  font-size: calc(var(--f) * var(--u));
+  font-weight: 400;
+  line-height: 1;
+  white-space: pre;
+  color: #fff;
+}
+
+html:not(.fonts-ready) .line {
+  visibility: hidden;
+}
+
+.name,
+.contact {
+  font-family: "Mockup Serif", "Tinos", serif;
+}
+
+.tagline {
+  font-family: "DejaVu Sans Mono", monospace;
+}
+
+.g {
+  display: inline-block;
+  width: calc(var(--w) * var(--u));
+  transform-origin: 0 calc(var(--b) * var(--u));
+  transform: translate(calc(var(--tx) * var(--u)), calc(var(--ty) * var(--u)))
+    scale(var(--sx), var(--sy));
+}
+
+.no-times .name,
+.no-times .contact {
+  font-family: "Tinos", serif;
+  font-size: calc(var(--ff) * var(--u));
+}
+
+.no-times .name .g,
+.no-times .contact .g {
+  transform-origin: 0 calc(var(--fb) * var(--u));
+  transform: translate(calc(var(--ftx) * var(--u)), calc(var(--fty) * var(--u)))
+    scale(var(--fsx), var(--fsy));
+}
+
+.email {
+  color: inherit;
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.email:hover {
+  opacity: 0.7;
+}
+
+.email:focus-visible {
+  outline: 1px dotted #fff;
+  outline-offset: 4px;
+}
+
+/* Cards fill the rest of the screen in a grid (3 x 3, or 2 x 5 in portrait). Each card takes
+   its share of the space, then is narrowed or shortened to stay within the TV-like ratios;
+   the grid is centred across any leftover width and sits under the header. */
+.cards {
+  --avail-w: calc(100vw - 2 * var(--cards-margin));
+  --avail-h: calc(var(--vh) - var(--cards-top) - var(--cards-bottom));
+  --share-w: calc((var(--avail-w) - (var(--cols) - 1) * var(--card-gap)) / var(--cols));
+  --share-h: calc((var(--avail-h) - (var(--rows) - 1) * var(--card-gap)) / var(--rows));
+  --card-w: min(var(--share-w), var(--share-h) * var(--card-ratio-max));
+  --card-h: min(var(--share-h), var(--share-w) / var(--card-ratio-min));
+  position: absolute;
   z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.28rem;
-  padding: 0.2rem 0.35rem;
-  background: rgb(0 0 0 / 72%);
-  color: var(--text-muted);
-  font-family: Arial, sans-serif;
-  font-size: 10px;
-  line-height: 1;
-  text-decoration: none;
-}
-
-.mapbox-logo svg {
-  width: 13px;
-  height: 13px;
-  fill: currentColor;
-}
-
-.county-hover {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 20;
-  pointer-events: none;
-  transform: none;
-  max-width: min(18rem, calc(100vw - 24px));
-  padding: 0.3rem 0.55rem;
-  border: 1px solid var(--tooltip-border);
-  background: var(--tooltip-bg);
-  color: var(--text-primary);
-  text-align: center;
-}
-
-.county-hover[hidden] {
-  display: none;
-}
-
-.county-hover-name,
-.county-hover-value,
-.county-hover-artists {
-  display: block;
-  overflow: hidden;
-  color: inherit;
-  font-size: 13px;
-  line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.county-hover-value {
-  margin-top: 0.15rem;
-  color: var(--accent);
-  font-size: 12px;
-}
-
-.county-hover-value:empty {
-  display: none;
-}
-
-.county-hover-artists {
-  margin-top: 0.25rem;
-  color: var(--text-muted);
-  font-size: 11px;
-  white-space: normal;
-}
-
-.county-hover-artists:empty {
-  display: none;
-}
-
-.county-hover-artist {
-  display: block;
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-.identity {
-  margin-top: 2rem;
-  text-align: center;
-}
-
-.identity p + p {
-  margin-top: 0.15rem;
-}
-
-.identity p:not(.heading),
-.project p {
-  color: var(--text-muted);
-  font-size: 14px;
-}
-
-.heading {
-  font-size: 18px;
-}
-
-a:hover:not(.mail) {
-  color: var(--accent);
-}
-
-.mail {
-  color: inherit;
-  text-decoration: none;
-}
-
-.mail:hover {
-  text-decoration: underline;
-}
-
-a,
-.map-picker-button {
-  transition: none;
-}
-
-.scroll-cue {
+  top: var(--cards-top);
+  left: var(--cards-margin);
+  right: var(--cards-margin);
+  bottom: var(--cards-bottom);
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 0.65rem;
-  margin: 1.8rem 0 2rem;
-  color: var(--text-muted);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  text-decoration: none;
-}
-
-.scroll-cue::before,
-.scroll-cue::after {
-  content: "";
-  height: 1px;
-  background: var(--divider);
-}
-
-.work {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.35rem;
-}
-
-.work-heading {
-  margin-bottom: 0;
-}
-
-.project p {
-  margin: 0.15rem 0;
-}
-
-html.reveal-enabled .work-reveal-item.reveal-pending {
-  opacity: 0;
-  transform: translateY(10px);
-}
-
-html.reveal-enabled .work-reveal-item {
-  transition: opacity 240ms ease-out, transform 240ms ease-out;
-}
-
-html.reveal-enabled .work-reveal-item.is-revealed {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.project-name,
-.read-more {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
-}
-
-.read-more {
-  font-size: 14px;
-}
-
-.social-links {
-  display: flex;
+  grid-template-columns: repeat(var(--cols), var(--card-w));
+  grid-template-rows: repeat(var(--rows), var(--card-h));
   justify-content: center;
-  align-items: center;
-  gap: 0.75rem;
-  margin-top: 3rem;
+  align-content: start;
+  gap: var(--card-gap);
 }
 
-.social-link {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  color: var(--text-primary);
-  text-decoration: none;
+/* Windows 98-style bevels (the same shadow recipe as 98.css), drawn in whole device pixels
+   and recoloured with the mockup's dark slate tones. */
+.cards {
+  --px: 2px;
+  --bevel-face: #24232a;
+  --bevel-light: #5e5b69;
+  --bevel-mid-light: #3b3944;
+  --bevel-mid-dark: #121116;
+  --bevel-dark: #000;
 }
 
-.social-link svg {
-  width: 18px;
-  height: 18px;
-  fill: currentColor;
+@supports (width: round(1.5px, 1px)) {
+  .cards {
+    --px: max(1px, round(calc(3 * var(--u)), 1px));
+  }
 }
 
-.resume-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  height: 2rem;
-  color: var(--text-primary);
-  font-size: 14px;
-  text-decoration: none;
+.card {
+  --frame: calc(4 * var(--px));
+  position: relative;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  container-type: inline-size;
+  padding: var(--frame);
+  --screen-radius: calc(14 * var(--u));
+  /* Black "screen" inside the frame, seen before each card turns on. */
+  background: linear-gradient(#000, #000) content-box, var(--bevel-face);
+  box-shadow:
+    inset calc(-1 * var(--px)) calc(-1 * var(--px)) var(--bevel-dark),
+    inset var(--px) var(--px) var(--bevel-mid-light),
+    inset calc(-2 * var(--px)) calc(-2 * var(--px)) var(--bevel-mid-dark),
+    inset calc(2 * var(--px)) calc(2 * var(--px)) var(--bevel-light);
 }
 
-.resume-link i {
-  font-size: 12px;
+/* Sunken edge around the screenshot. */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: var(--frame);
+  border-radius: var(--screen-radius);
+  pointer-events: none;
+  box-shadow:
+    inset calc(-1 * var(--px)) calc(-1 * var(--px)) var(--bevel-light),
+    inset var(--px) var(--px) var(--bevel-mid-dark),
+    inset calc(-2 * var(--px)) calc(-2 * var(--px)) var(--bevel-mid-light),
+    inset calc(2 * var(--px)) calc(2 * var(--px)) var(--bevel-dark);
 }
 
-.social-link:focus-visible,
-.resume-link:focus-visible {
-  outline: 1px solid var(--focus-ring);
+.card img,
+.card video {
+  display: block;
+  border-radius: var(--screen-radius);
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Show the whole mancala board instead of cropping it, on its own dark background. */
+.card img.contain {
+  object-fit: contain;
+  background: #121212;
+}
+
+.card-text {
+  position: absolute;
+  inset: var(--frame);
+  border-radius: var(--screen-radius);
+  /* Dark bands behind the name (top) and description (bottom), clear in the middle so the
+     map clip stays visible while it plays. */
+  background: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0.85) 0%,
+    rgb(0 0 0 / 0.55) 18%,
+    rgb(0 0 0 / 0) 34%,
+    rgb(0 0 0 / 0) 50%,
+    rgb(0 0 0 / 0.6) 68%,
+    rgb(0 0 0 / 0.9) 100%
+  );
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.9);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  /* Sized to the card's width (cqw) so the text keeps its proportions on any card size. */
+  gap: 1.07cqw;
+  padding: 1.28cqw 3cqw 2.14cqw;
+  text-align: left;
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.card-name {
+  font-family: "Mockup Serif", "Tinos", serif;
+  font-size: 6.42cqw;
+  line-height: 1.1;
+}
+
+.card-desc {
+  font-family: "Mockup Serif", "Tinos", serif;
+  font-size: 3.96cqw;
+  line-height: 1.25;
+}
+
+.card:hover .card-text,
+.card:focus-visible .card-text {
+  opacity: 1;
+}
+
+.card:focus-visible {
+  outline: 1px dotted #fff;
   outline-offset: 2px;
 }
 
-@media (min-width: 700px) {
-  .page {
-    padding: 40px 0 64px;
-  }
+/* CRT screen over the whole page: scanlines and an RGB phosphor mask that flicker slightly,
+   a faint bright band rolling down the screen, and darkened corners. Clicks and text
+   selection pass straight through. */
+.stage::before,
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
 
-  #map-stage {
-    height: clamp(320px, 50vh, 560px);
-  }
+/* The page's scanlines run under the cards; the cards get their own lighter set below. */
+.stage::before {
+  z-index: 1;
+}
 
-  .work {
-    grid-template-columns: 1fr 1fr;
-    column-gap: 3rem;
-  }
+.stage::before {
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 0) 0,
+      rgb(0 0 0 / 0) 2px,
+      rgb(0 0 0 / 0.22) 2px,
+      rgb(0 0 0 / 0.22) 3px
+    ),
+    linear-gradient(
+      90deg,
+      rgb(255 0 0 / 0.05),
+      rgb(0 255 0 / 0.02),
+      rgb(0 0 255 / 0.05)
+    );
+  background-size: 100% 3px, 3px 100%;
+  animation: crt-flicker 0.15s steps(1) infinite;
+}
 
-  .work-heading {
-    grid-column: 1 / -1;
+.stage::after {
+  background:
+    linear-gradient(
+      to bottom,
+      rgb(255 255 255 / 0) 0%,
+      rgb(255 255 255 / 0.025) 45%,
+      rgb(255 255 255 / 0.045) 50%,
+      rgb(255 255 255 / 0.025) 55%,
+      rgb(255 255 255 / 0) 100%
+    ) 0 0 / 100% 30% no-repeat,
+    radial-gradient(ellipse at center, rgb(0 0 0 / 0) 60%, rgb(0 0 0 / 0.35) 100%);
+  animation: crt-roll 7s linear infinite;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: var(--frame);
+  border-radius: var(--screen-radius);
+  z-index: 1;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0) 0,
+    rgb(0 0 0 / 0) 2px,
+    rgb(0 0 0 / 0.1) 2px,
+    rgb(0 0 0 / 0.1) 3px
+  );
+  animation: crt-flicker 0.15s steps(1) infinite;
+}
+
+@keyframes crt-flicker {
+  0% { opacity: 0.92; }
+  20% { opacity: 1; }
+  40% { opacity: 0.86; }
+  60% { opacity: 0.97; }
+  80% { opacity: 0.9; }
+}
+
+@keyframes crt-roll {
+  from { background-position: 0 -40vh, 0 0; }
+  to { background-position: 0 140vh, 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage::before,
+  .stage::after,
+  .card::before {
+    animation: none;
   }
 }
 
-@media (max-width: 699px) {
-  #map-stage[data-map-layout="statistics"] {
-    height: clamp(290px, 50vh, 430px);
+/* GitHub and LinkedIn icons, top right. They span the same height as "owen ferguson", from
+   the top of its "f" (mockup y 85, scaled 0.7 from y 75) down to its baseline (y 199). */
+.contact-links {
+  position: absolute;
+  z-index: 2;
+  top: calc((75 + (85 - 75) * var(--header-scale)) * var(--u));
+  right: var(--cards-margin);
+  display: flex;
+  gap: calc(36 * var(--u));
+}
+
+.contact-link {
+  display: block;
+  width: calc((199 - 85) * var(--header-scale) * var(--u));
+  height: calc((199 - 85) * var(--header-scale) * var(--u));
+  color: #fff;
+  transition: opacity 0.2s ease;
+}
+
+.contact-link:hover {
+  opacity: 0.7;
+}
+
+.contact-link:focus-visible {
+  outline: 1px dotted #fff;
+  outline-offset: 4px;
+}
+
+.contact-link svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+/* Fine pixel-grid text (filters defined inline in index.html). */
+.filters {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* The grid is half a CSS pixel per sample, which only resolves on 2x (retina) screens; at other
+   pixel densities the filter can drop the text entirely, so it's limited to 2x. */
+@media (min-resolution: 2dppx) and (max-resolution: 2.99dppx) {
+  .line {
+    filter: url(#pixelate-header);
   }
 
-  .map-picker {
-    grid-template-columns: 2.75rem minmax(0, 14rem) 2.75rem;
+  .card-name,
+  .card-desc,
+  .contact-link {
+    filter: url(#pixelate);
   }
+}
 
-  .map-meta {
-    width: 100%;
+/* Load-in: the header glitches into view line by line, then each card's screen turns on in
+   order, like an old CRT warming up. Everything waits for the fonts. */
+html:not(.fonts-ready) .contact-link,
+html:not(.fonts-ready) .card img,
+html:not(.fonts-ready) .card video {
+  visibility: hidden;
+}
+
+.name {
+  --n: 0;
+}
+
+.tagline,
+.contact-links {
+  --n: 1;
+}
+
+.contact {
+  --n: 2;
+}
+
+.fonts-ready .line,
+.fonts-ready .contact-links {
+  /* Each keyframe holds until the next one cuts in, so the glitch jumps at about 10 fps. */
+  animation: glitch-in 0.9s steps(1, jump-end) both;
+  animation-delay: calc(var(--n) * 160ms);
+}
+
+.fonts-ready .card img,
+.fonts-ready .card video {
+  /* Stepped timing (about 30 fps) gives it a slightly analogue look. */
+  animation: crt-on 0.4s linear both;
+  animation-delay: calc(400ms + var(--i, 0) * 75ms);
+}
+
+@keyframes glitch-in {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+    clip-path: inset(0 0 100% 0);
+  }
+  8% {
+    opacity: 1;
+    transform: translateX(calc(-10 * var(--u)));
+    clip-path: inset(10% -10% 55% -10%);
+    text-shadow: calc(5 * var(--u)) 0 #f0f, calc(-5 * var(--u)) 0 #0ff;
+  }
+  16% {
+    opacity: 0.3;
+    transform: translateX(calc(8 * var(--u)));
+    clip-path: inset(55% -10% 10% -10%);
+  }
+  26% {
+    opacity: 1;
+    transform: translateX(calc(-4 * var(--u)));
+    clip-path: inset(-50% -10% 40% -10%);
+    text-shadow: calc(-4 * var(--u)) 0 #f0f, calc(4 * var(--u)) 0 #0ff;
+  }
+  36% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(calc(5 * var(--u)));
+    clip-path: inset(30% -10% -50% -10%);
+  }
+  62% {
+    opacity: 0.5;
+    transform: translateX(0);
+    clip-path: inset(-50% -10% -50% -10%);
+    text-shadow: calc(2 * var(--u)) 0 #f0f, calc(-2 * var(--u)) 0 #0ff;
+  }
+  74% {
+    opacity: 1;
+  }
+  84% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+    text-shadow: none;
+  }
+}
+
+/* Each stretch steps at roughly 30 fps for a slightly analogue feel. */
+@keyframes crt-on {
+  0% {
+    opacity: 0;
+    transform: scale(0.2, 0.004);
+    filter: brightness(5);
+    animation-timing-function: steps(2, jump-end);
+  }
+  12% {
+    opacity: 1;
+    transform: scale(1, 0.004);
+    filter: brightness(5);
+    animation-timing-function: steps(4, jump-end);
+  }
+  45% {
+    transform: scale(1, 0.004);
+    filter: brightness(4);
+    animation-timing-function: steps(4, jump-end);
+  }
+  75% {
+    transform: scale(1, 1);
+    filter: brightness(1.8);
+    animation-timing-function: steps(3, jump-end);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-  }
-
-  html.site-ready .page {
+  .fonts-ready .line,
+  .fonts-ready .contact-links,
+  .fonts-ready .card img,
+  .fonts-ready .card video {
     animation: none;
   }
 }
