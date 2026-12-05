@@ -49,3 +49,17 @@ window.addEventListener("load", () => {
   if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(preloadClips);
   else setTimeout(preloadClips, 1500);
 });
+
+// Clicking the email copies it rather than opening a mail app.
+const email = document.querySelector<HTMLButtonElement>(".email");
+let copiedTimer: number | undefined;
+email?.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(email.dataset.email ?? "");
+  } catch {
+    return;
+  }
+  email.classList.add("copied");
+  clearTimeout(copiedTimer);
+  copiedTimer = window.setTimeout(() => email.classList.remove("copied"), 1500);
+});
