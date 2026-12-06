@@ -116,6 +116,11 @@ body {
   opacity: 0.14;
 }
 
+/* While the WebGL canvas draws all three background layers (warped), hide the static ones. */
+.layers.is-warping > img.layer {
+  visibility: hidden;
+}
+
 /* The text keeps the mockup's letterforms, shrunk from its top-left corner. */
 .header {
   position: absolute;
