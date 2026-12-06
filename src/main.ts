@@ -1,6 +1,10 @@
 import "./styles.css";
+import { startBackgroundWarp } from "./background-warp";
 
 const root = document.documentElement;
+
+const layers = document.querySelector<HTMLElement>(".layers");
+if (layers) startBackgroundWarp(layers);
 
 // The serif text is fitted to Times New Roman; switch to the Tinos fit when it isn't installed.
 const loadFont = (family: string) =>
