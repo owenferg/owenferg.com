@@ -344,6 +344,62 @@ html:not(.fonts-ready) .line {
   outline-offset: 2px;
 }
 
+/* Mobile-only top-right popout icon; hidden on desktop where clicking anywhere opens the link. */
+.card-popout {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse), (orientation: portrait), (max-width: 768px) {
+  .card-popout {
+    position: absolute;
+    top: calc(var(--frame) + 1.28cqw);
+    right: calc(var(--frame) + 2.4cqw);
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: max(28px, 7.5cqw);
+    height: max(28px, 7.5cqw);
+    padding: 4px;
+    color: #fff;
+    filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.9));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.15s ease;
+  }
+
+  .card.is-open .card-popout,
+  .card:focus-visible .card-popout {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .card-popout:active {
+    opacity: 0.7;
+    transform: scale(0.92);
+  }
+
+  .card-popout svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+  }
+
+  /* On mobile, tap toggles .is-open instead of relying on sticky :hover. */
+  .card:hover .card-text {
+    opacity: 0;
+  }
+
+  .card.is-open .card-text,
+  .card:focus-visible .card-text {
+    opacity: 1;
+  }
+
+  .card-name {
+    padding-right: max(32px, 10cqw);
+  }
+}
+
 /* CRT screen over the whole page: scanlines and an RGB phosphor mask that flicker slightly,
    a faint bright band rolling down the screen, and darkened corners. Clicks and text
    selection pass straight through. */
@@ -492,7 +548,8 @@ html:not(.fonts-ready) .line {
    order, like an old CRT warming up. Everything waits for the fonts. */
 html:not(.fonts-ready) .contact-link,
 html:not(.fonts-ready) .card img,
-html:not(.fonts-ready) .card video {
+html:not(.fonts-ready) .card video,
+html:not(.fonts-ready) .card-popout {
   visibility: hidden;
 }
 
