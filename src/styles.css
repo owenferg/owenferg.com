@@ -40,23 +40,6 @@
   }
 }
 
-/* Portrait screens (phones, tablets held upright): a larger header and two cards per row. */
-@media (orientation: portrait) {
-  :root {
-    --u: calc(100vw / 1900);
-    --cols: 2;
-    --rows: 5;
-    --card-ratio-min: 1.33;
-  }
-
-  /* The odd card out sits centred on the last row. */
-  .card:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-    justify-self: center;
-    width: var(--card-w);
-  }
-}
-
 *,
 *::before,
 *::after {
@@ -221,9 +204,10 @@ html:not(.fonts-ready) .line {
   outline-offset: 4px;
 }
 
-/* Cards fill the rest of the screen in a grid (3 x 3, or 2 x 5 in portrait). Each card takes
-   its share of the space, then is narrowed or shortened to stay within the TV-like ratios;
-   the grid is centred across any leftover width and sits under the header. */
+/* Cards fill the rest of the screen in a 3 x 3 grid on desktop (and switch to a single
+   scrolling column on mobile / portrait below). Each card takes its share of the space, then is
+   narrowed or shortened to stay within the TV-like ratios; the grid is centred across any
+   leftover width and sits under the header. */
 .cards {
   --avail-w: calc(100vw - 2 * var(--cards-margin));
   --avail-h: calc(var(--vh) - var(--cards-top) - var(--cards-bottom));
@@ -627,5 +611,58 @@ html:not(.fonts-ready) .card video {
   .fonts-ready .card img,
   .fonts-ready .card video {
     animation: none;
+  }
+}
+
+/* Mobile / portrait screens: a larger header and single-column scrolling cards over a fixed
+   background and CRT screen. Placed after base rules so it cleanly overrides the desktop layout. */
+@media (orientation: portrait), (max-width: 768px) {
+  :root {
+    --u: calc(100vw / 1900);
+    --card-gap: max(12px, calc(32 * var(--u)));
+    --cards-bottom: max(24px, calc(64 * var(--u)));
+  }
+
+  html,
+  body {
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+  }
+
+  .stage {
+    width: 100%;
+    height: auto;
+    min-height: var(--vh);
+    padding: var(--cards-top) var(--cards-margin) var(--cards-bottom);
+    overflow: visible;
+    overflow-x: clip;
+  }
+
+  .layers,
+  .layer-overlay,
+  .stage::before,
+  .stage::after {
+    position: fixed;
+  }
+
+  .header {
+    inset: 0 0 auto 0;
+  }
+
+  .cards {
+    --card-w: min(100%, 640px);
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    grid-template-columns: var(--card-w);
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+  }
+
+  .card {
+    aspect-ratio: 16 / 10;
   }
 }
