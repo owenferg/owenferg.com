@@ -20,24 +20,23 @@
 /* The page is laid out in the mockup's pixels (3024 x 1964); one --u is one mockup pixel. */
 :root {
   --u: calc(100vw / 3024);
-  --card-gap: max(14px, calc(36 * var(--u)));
+  --card-gap: calc(16 * var(--u));
   --header-scale: 0.7;
   --cards-top: calc((75 + 341 * var(--header-scale) + 36) * var(--u));
   --cards-margin: calc(94 * var(--u));
-  --cards-bottom: max(28px, calc(72 * var(--u)));
+  --cards-bottom: calc(28 * var(--u));
   --vh: 100vh;
+  /* Card grid: columns x rows, and the narrowest and widest a card may be (width / height),
+     so cards keep a TV-like shape on screens much taller or wider than the mockup. */
+  --cols: 3;
+  --rows: 3;
+  --card-ratio-min: 1.6;
+  --card-ratio-max: 2.3;
 }
 
 @supports (height: 100dvh) {
   :root {
     --vh: 100dvh;
-  }
-}
-
-/* Portrait screens (phones, tablets held upright): a larger header. */
-@media (orientation: portrait) {
-  :root {
-    --u: calc(100vw / 1900);
   }
 }
 
@@ -50,22 +49,22 @@
 html,
 body {
   margin: 0;
-  min-height: 100%;
+  height: 100%;
+  overflow: hidden;
   background: #000;
   color: #fff;
 }
 
 .stage {
   position: relative;
-  width: 100%;
-  min-height: var(--vh);
-  padding: var(--cards-top) var(--cards-margin) var(--cards-bottom);
-  overflow-x: clip;
+  width: 100vw;
+  height: var(--vh);
+  overflow: hidden;
   isolation: isolate;
 }
 
 .layers {
-  position: fixed;
+  position: absolute;
   inset: 0;
   isolation: isolate;
   pointer-events: none;
@@ -87,7 +86,6 @@ body {
 
 /* The grain sits above the background and text; the cards stack above it. */
 .layer-overlay {
-  position: fixed;
   z-index: 1;
   mix-blend-mode: overlay;
   opacity: 0.75;
@@ -109,9 +107,7 @@ body {
 /* The text keeps the mockup's letterforms, shrunk from its top-left corner. */
 .header {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
+  inset: 0;
   transform-origin: calc(81 * var(--u)) calc(75 * var(--u));
   transform: scale(var(--header-scale));
   pointer-events: none;
@@ -208,15 +204,28 @@ html:not(.fonts-ready) .line {
   outline-offset: 4px;
 }
 
-/* Cards stack in a single centred column below the header, sized to the 16:10 screenshot
-   ratio so each fits comfortably in the viewport while the page scrolls. */
+/* Cards fill the rest of the screen in a 3 x 3 grid on desktop (and switch to a single
+   scrolling column on mobile / portrait below). Each card takes its share of the space, then is
+   narrowed or shortened to stay within the TV-like ratios; the grid is centred across any
+   leftover width and sits under the header. */
 .cards {
-  --card-w: min(100%, 960px, calc(var(--vh) * 0.68 * 1.6));
-  position: relative;
+  --avail-w: calc(100vw - 2 * var(--cards-margin));
+  --avail-h: calc(var(--vh) - var(--cards-top) - var(--cards-bottom));
+  --share-w: calc((var(--avail-w) - (var(--cols) - 1) * var(--card-gap)) / var(--cols));
+  --share-h: calc((var(--avail-h) - (var(--rows) - 1) * var(--card-gap)) / var(--rows));
+  --card-w: min(var(--share-w), var(--share-h) * var(--card-ratio-max));
+  --card-h: min(var(--share-h), var(--share-w) / var(--card-ratio-min));
+  position: absolute;
   z-index: 2;
+  top: var(--cards-top);
+  left: var(--cards-margin);
+  right: var(--cards-margin);
+  bottom: var(--cards-bottom);
   display: grid;
-  grid-template-columns: var(--card-w);
+  grid-template-columns: repeat(var(--cols), var(--card-w));
+  grid-template-rows: repeat(var(--rows), var(--card-h));
   justify-content: center;
+  align-content: start;
   gap: var(--card-gap);
 }
 
@@ -243,7 +252,6 @@ html:not(.fonts-ready) .line {
   display: block;
   min-width: 0;
   min-height: 0;
-  aspect-ratio: 16 / 10;
   container-type: inline-size;
   padding: var(--frame);
   --screen-radius: calc(14 * var(--u));
@@ -342,7 +350,7 @@ html:not(.fonts-ready) .line {
 .stage::before,
 .stage::after {
   content: "";
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 3;
   pointer-events: none;
@@ -603,5 +611,58 @@ html:not(.fonts-ready) .card video {
   .fonts-ready .card img,
   .fonts-ready .card video {
     animation: none;
+  }
+}
+
+/* Mobile / portrait screens: a larger header and single-column scrolling cards over a fixed
+   background and CRT screen. Placed after base rules so it cleanly overrides the desktop layout. */
+@media (orientation: portrait), (max-width: 768px) {
+  :root {
+    --u: calc(100vw / 1900);
+    --card-gap: max(12px, calc(32 * var(--u)));
+    --cards-bottom: max(24px, calc(64 * var(--u)));
+  }
+
+  html,
+  body {
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+  }
+
+  .stage {
+    width: 100%;
+    height: auto;
+    min-height: var(--vh);
+    padding: var(--cards-top) var(--cards-margin) var(--cards-bottom);
+    overflow: visible;
+    overflow-x: clip;
+  }
+
+  .layers,
+  .layer-overlay,
+  .stage::before,
+  .stage::after {
+    position: fixed;
+  }
+
+  .header {
+    inset: 0 0 auto 0;
+  }
+
+  .cards {
+    --card-w: min(100%, 640px);
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    grid-template-columns: var(--card-w);
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+  }
+
+  .card {
+    aspect-ratio: 16 / 10;
   }
 }
