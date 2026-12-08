@@ -722,4 +722,16 @@ html:not(.fonts-ready) .card-popout {
   .card {
     aspect-ratio: 16 / 10;
   }
+
+  /* Safari treats a height set only by aspect-ratio as indefinite, so height: 100% falls back
+     to the screenshot's natural height and spills out of the frame. Pin the media to the
+     card's padding box instead. */
+  .card img,
+  .card video {
+    position: absolute;
+    top: var(--frame);
+    left: var(--frame);
+    width: calc(100% - 2 * var(--frame));
+    height: calc(100% - 2 * var(--frame));
+  }
 }
