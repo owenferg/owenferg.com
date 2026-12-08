@@ -20,9 +20,57 @@ Promise.all([loadFont("Mockup Serif"), loadFont("Tinos"), loadFont("DejaVu Sans 
   },
 );
 
-// Each card's position, so they turn on one after another.
-document.querySelectorAll<HTMLElement>(".card").forEach((card, index) => {
+// Each card's position, so they turn on one after another, plus a mobile popout icon
+// in the top-right corner that opens the project link directly.
+const cards = [...document.querySelectorAll<HTMLAnchorElement>(".card")];
+const mobileCardMode = window.matchMedia(
+  "(hover: none) and (pointer: coarse), (orientation: portrait), (max-width: 768px)",
+);
+
+const createPopoutIcon = () => {
+  const popout = document.createElement("span");
+  popout.className = "card-popout";
+  popout.setAttribute("aria-hidden", "true");
+  popout.innerHTML =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42 9.3-9.29H14V3ZM5 5h6v2H7v10h10v-4h2v6H5V5Z" /></svg>';
+  return popout;
+};
+
+const closeAllCards = (except?: HTMLElement) => {
+  for (const card of cards) {
+    if (card !== except) card.classList.remove("is-open");
+  }
+};
+
+cards.forEach((card, index) => {
   card.style.setProperty("--i", String(index));
+  card.append(createPopoutIcon());
+
+  // On mobile, tapping a card toggles its title/description overlay instead of navigating;
+  // once open, tapping the top-right popout icon opens the project URL.
+  card.addEventListener("click", (event) => {
+    if (!mobileCardMode.matches) return;
+    if (
+      card.classList.contains("is-open") &&
+      (event.target as Element | null)?.closest(".card-popout")
+    ) {
+      return;
+    }
+    event.preventDefault();
+    const willOpen = !card.classList.contains("is-open");
+    closeAllCards(card);
+    card.classList.toggle("is-open", willOpen);
+  });
+});
+
+document.addEventListener("click", (event) => {
+  if (!mobileCardMode.matches) return;
+  if ((event.target as Element | null)?.closest(".card")) return;
+  closeAllCards();
+});
+
+mobileCardMode.addEventListener("change", () => {
+  if (!mobileCardMode.matches) closeAllCards();
 });
 
 // Map clips play from the start while a mouse is over their card, and rewind when it leaves.
