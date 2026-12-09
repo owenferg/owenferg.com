@@ -85,14 +85,19 @@ for (const card of document.querySelectorAll<HTMLElement>(".card")) {
     clip.play().catch(() => {});
   });
 
-  card.addEventListener("pointerleave", () => {
+  // Touch browsers fire pointerleave after every tap. Seeking a clip that never loaded makes
+  // mobile Safari drop its poster and paint the frame black, so only rewind a mouse-played clip.
+  card.addEventListener("pointerleave", (event) => {
+    if (event.pointerType !== "mouse") return;
     clip.pause();
-    clip.currentTime = 0;
+    if (clip.currentTime !== 0) clip.currentTime = 0;
   });
 }
 
-// Fetch the clips once the page has settled so the first hover starts promptly.
+// Fetch the clips once the page has settled so the first hover starts promptly. Devices
+// without a hovering mouse never play them, so they keep the poster and skip the download.
 window.addEventListener("load", () => {
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   const preloadClips = () => {
     for (const clip of document.querySelectorAll<HTMLVideoElement>("video.clip")) {
       clip.preload = "auto";
