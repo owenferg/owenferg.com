@@ -36,9 +36,24 @@ const createPopoutIcon = () => {
   return popout;
 };
 
+// Open cards play their map clip from the start; closing one stops and rewinds it. A clip
+// that never got a frame stays at 0 and isn't seeked, so its poster doesn't black out.
+const setCardOpen = (card: HTMLElement, open: boolean) => {
+  card.classList.toggle("is-open", open);
+  const clip = card.querySelector<HTMLVideoElement>("video.clip");
+  if (!clip) return;
+  if (open) {
+    if (clip.currentTime !== 0) clip.currentTime = 0;
+    clip.play().catch(() => {});
+  } else {
+    clip.pause();
+    if (clip.currentTime !== 0) clip.currentTime = 0;
+  }
+};
+
 const closeAllCards = (except?: HTMLElement) => {
   for (const card of cards) {
-    if (card !== except) card.classList.remove("is-open");
+    if (card !== except && card.classList.contains("is-open")) setCardOpen(card, false);
   }
 };
 
@@ -46,8 +61,8 @@ cards.forEach((card, index) => {
   card.style.setProperty("--i", String(index));
   card.append(createPopoutIcon());
 
-  // On mobile, tapping a card toggles its title/description overlay instead of navigating;
-  // once open, tapping the top-right popout icon opens the project URL.
+  // On mobile, tapping a card toggles its title/description overlay and plays its clip
+  // instead of navigating; once open, tapping the top-right popout icon opens the project URL.
   card.addEventListener("click", (event) => {
     if (!mobileCardMode.matches) return;
     if (
@@ -59,7 +74,7 @@ cards.forEach((card, index) => {
     event.preventDefault();
     const willOpen = !card.classList.contains("is-open");
     closeAllCards(card);
-    card.classList.toggle("is-open", willOpen);
+    setCardOpen(card, willOpen);
   });
 });
 
@@ -74,7 +89,7 @@ mobileCardMode.addEventListener("change", () => {
 });
 
 // Map clips play from the start while a mouse is over their card, and rewind when it leaves.
-// Touch and pen users keep the still first frame.
+// Touch and pen users play them by tapping the card open (see setCardOpen).
 for (const card of document.querySelectorAll<HTMLElement>(".card")) {
   const clip = card.querySelector<HTMLVideoElement>("video.clip");
   if (!clip) continue;
